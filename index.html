@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maintenance Panel</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#f2f4f8;
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+
+.box{
+  width:100%;
+  max-width:400px;
+  background:#fff;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.1);
+}
+
+button{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  background:#2f80ed;
+  color:#fff;
+  font-weight:bold;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Maintenance Control</h2>
+
+  <button onclick="toggleMaintenance()" id="mBtn">MAINTENANCE OFF</button>
+
+  <input id="msg" placeholder="Maintenance Message">
+  <button onclick="updateMsg()">Update Message</button>
+  <button onclick="deleteMsg()">Delete Message</button>
+
+  <input id="link" placeholder="Telegram Link">
+  <button onclick="updateLink()">Update Link</button>
+</div>
+
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyB_LaFUz-1QB_k4mEiODndjqdcYDbPFr2M",
+  databaseURL:"https://config-v9-default-rtdb.firebaseio.com",
+  projectId:"config-v9"
+});
+
+let db = firebase.database();
+let settings = db.ref("settings");
+
+/* LOAD STATUS */
+settings.child("maintenance").on("value",s=>{
+  document.getElementById("mBtn").innerText =
+    s.val() ? "MAINTENANCE ON" : "MAINTENANCE OFF";
+});
+
+/* TOGGLE */
+function toggleMaintenance(){
+  settings.child("maintenance").once("value",s=>{
+    let v = !s.val();
+    settings.child("maintenance").set(v);
+  });
+}
+
+/* MESSAGE */
+function updateMsg(){
+  settings.child("message").set(document.getElementById("msg").value);
+}
+
+function deleteMsg(){
+  settings.child("message").remove();
+}
+
+/* LINK */
+function updateLink(){
+  settings.child("adminLink").set(document.getElementById("link").value);
+}
+</script>
+
+</body>
+</html>
